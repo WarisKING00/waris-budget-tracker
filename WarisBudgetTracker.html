@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Waris Budget"/>
+<title>Waris Budget Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#1a1a1a;--bg2:#222222;--bg3:#2a2a2a;--bg4:#333333;
+  --txt:#e8e8e8;--txt2:#999;--txt3:#666;
+  --red:#e03030;--red2:#c02020;--red3:#ff4444;
+  --border:#3a3a3a;--border2:#444;
+  --green:#3aad6e;
+}
+html,body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Syne',sans-serif;
+  height:100%;
+  overflow:hidden;
+}
+#app{
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  max-width:480px;
+  margin:0 auto;
+  background:var(--bg);
+  position:relative;
+}
+
+/* SPLASH */
+#splash{
+  position:fixed;inset:0;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:18px;z-index:999;
+  transition:opacity 0.6s ease;
+}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-title{font-size:22px;font-weight:700;letter-spacing:0.5px;color:var(--txt)}
+.splash-sub{font-size:11px;color:var(--txt3);letter-spacing:2.5px;text-transform:uppercase;font-family:'DM Mono',monospace}
+.splash-line{width:40px;height:2px;background:var(--red);border-radius:2px;margin-top:4px}
+
+/* HEADER */
+.header{
+  background:var(--bg2);
+  padding:14px 16px 12px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+}
+.header-title{font-size:15px;font-weight:700;letter-spacing:0.3px}
+
+/* TABS */
+.tabs{
+  display:flex;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.tab{
+  flex:1;padding:12px 0;
+  text-align:center;
+  font-size:11px;font-weight:500;
+  letter-spacing:1.5px;text-transform:uppercase;
+  cursor:pointer;color:var(--txt3);
+  font-family:'DM Mono',monospace;
+  transition:color 0.2s;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px;
+}
+.tab.active{color:var(--red3);border-bottom:2px solid var(--red3)}
+
+/* CONTENT */
+.content{
+  flex:1;
+  overflow-y:auto;
+  padding:16px;
+  -webkit-overflow-scrolling:touch;
+}
+.panel{display:none}
+.panel.active{display:block}
+
+/* LABELS */
+.section-label{
+  font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--txt3);
+  font-family:'DM Mono',monospace;margin-bottom:8px;
+}
+
+/* CARDS */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+  margin-bottom:14px;
+}
+
+/* INPUTS */
+.input-row{display:flex;gap:8px;align-items:center}
+.rs-prefix{font-size:14px;color:var(--txt2);font-family:'DM Mono',monospace;padding:0 2px;flex-shrink:0}
+.field-input{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:7px;
+  padding:10px 12px;
+  color:var(--txt);
+  font-size:14px;
+  font-family:'DM Mono',monospace;
+  flex:1;outline:none;
+  width:100%;
+  -webkit-appearance:none;
+}
+.field-input:focus{border-color:var(--red)}
+.field-input::placeholder{color:var(--txt3)}
+
+/* BUTTONS */
+.btn-red{
+  background:var(--red);color:#fff;
+  border:none;border-radius:7px;
+  padding:10px 16px;
+  font-size:12px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;
+  font-family:'Syne',sans-serif;
+  white-space:nowrap;
+  -webkit-appearance:none;
+}
+.btn-red:active{background:var(--red2);transform:scale(0.98)}
+.btn-ghost{
+  background:var(--bg3);color:var(--txt2);
+  border:1px solid var(--border2);
+  border-radius:7px;padding:10px 14px;
+  font-size:12px;font-weight:500;
+  cursor:pointer;
+  font-family:'Syne',sans-serif;
+  -webkit-appearance:none;
+}
+.btn-ghost:active{background:var(--bg4)}
+.btn-full{width:100%;padding:12px;text-align:center;font-size:13px}
+
+/* DAILY LIMIT */
+.daily-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:20px 14px;
+  margin-bottom:14px;text-align:center;
+}
+.daily-label{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--txt3);font-family:'DM Mono',monospace;margin-bottom:8px;
+}
+.daily-amount{
+  font-size:36px;font-weight:700;
+  color:var(--txt);font-family:'DM Mono',monospace;
+  letter-spacing:-1px;line-height:1;
+}
+.daily-sub{font-size:11px;color:var(--txt3);margin-top:6px;font-family:'DM Mono',monospace}
+
+/* TODAY */
+.done-badge{
+  background:#1e3a2a;color:var(--green);
+  border-radius:7px;padding:10px 14px;
+  font-size:12px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;
+  font-family:'DM Mono',monospace;text-align:center;
+}
+.today-summary{
+  text-align:center;margin-top:8px;
+  font-size:11px;color:var(--txt3);
+  font-family:'DM Mono',monospace;
+}
+
+/* HISTORY */
+.history-item{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:9px 0;
+  border-bottom:1px solid var(--border);
+}
+.history-item:last-child{border-bottom:none}
+.hist-date{font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace}
+.hist-amt{font-size:13px;font-family:'DM Mono',monospace;font-weight:500}
+.hist-status{
+  font-size:10px;padding:3px 8px;
+  border-radius:4px;font-family:'DM Mono',monospace;
+  text-transform:uppercase;margin-left:6px;
+}
+.hist-status.ok{background:#1e3a2a;color:var(--green)}
+.hist-status.over{background:#3a1e1e;color:var(--red3)}
+
+/* LENDS */
+.lend-item{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:13px 14px;
+  margin-bottom:8px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.lend-name{font-size:14px;font-weight:600;margin-bottom:3px}
+.lend-type-label{
+  font-size:10px;letter-spacing:1.5px;
+  text-transform:uppercase;font-family:'DM Mono',monospace;
+}
+.lend-type-label.give{color:#e08030}
+.lend-type-label.take{color:var(--green)}
+.lend-amt{font-size:16px;font-weight:700;font-family:'DM Mono',monospace}
+.lend-amt.give{color:#e08030}
+.lend-amt.take{color:var(--green)}
+.lend-del{
+  background:none;border:none;color:var(--txt3);
+  cursor:pointer;font-size:20px;padding:4px 6px;line-height:1;
+}
+.lend-del:active{color:var(--red3)}
+
+/* EMPTY STATE */
+.empty-state{
+  text-align:center;color:var(--txt3);
+  font-size:12px;padding:30px 0;
+  font-family:'DM Mono',monospace;
+  line-height:2;
+}
+
+/* MODAL */
+#modal-overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.75);
+  z-index:500;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+#modal-overlay.show{display:flex}
+.modal{
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:14px;
+  padding:22px;
+  width:100%;max-width:340px;
+}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:18px}
+.modal-field{margin-bottom:13px}
+.modal-field label{
+  font-size:10px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--txt3);
+  font-family:'DM Mono',monospace;
+  display:block;margin-bottom:5px;
+}
+.modal-field select{
+  background:var(--bg3);
+  border:1px solid var(--border2);
+  border-radius:7px;padding:10px 12px;
+  color:var(--txt);font-size:13px;
+  font-family:'DM Mono',monospace;
+  width:100%;outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.modal-field select:focus{border-color:var(--red)}
+.modal-field select option{background:#2a2a2a}
+.modal-btns{display:flex;gap:8px;margin-top:18px}
+.modal-btns .btn-red,.modal-btns .btn-ghost{flex:1;text-align:center}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%);
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;padding:9px 18px;
+  font-size:12px;color:var(--txt2);
+  font-family:'DM Mono',monospace;
+  z-index:600;opacity:0;
+  transition:opacity 0.3s;pointer-events:none;
+  white-space:nowrap;
+}
+.toast.show{opacity:1}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <svg width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="16" width="60" height="40" rx="7" fill="#2a2a2a" stroke="#444" stroke-width="1.5"/>
+      <rect x="4" y="23" width="60" height="9" fill="#333"/>
+      <rect x="40" y="31" width="20" height="16" rx="5" fill="#1a1a1a" stroke="#444" stroke-width="1.2"/>
+      <circle cx="50" cy="39" r="3" fill="#e03030"/>
+      <path d="M14 14 Q16 6 22 6 H50 Q56 6 58 14" stroke="#444" stroke-width="1.5" fill="none"/>
+    </svg>
+    <div class="splash-title">Waris Budget Tracker</div>
+    <div class="splash-line"></div>
+    <div class="splash-sub">Designed by Waris</div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <rect x="1" y="6" width="22" height="14" rx="3" fill="#2a2a2a" stroke="#555" stroke-width="1.2"/>
+      <rect x="1" y="9" width="22" height="4" fill="#333"/>
+      <rect x="15" y="12" width="7" height="5" rx="2" fill="#1a1a1a" stroke="#555" stroke-width="1"/>
+      <circle cx="18.5" cy="14.5" r="1.2" fill="#e03030"/>
+      <path d="M5 5 Q6 2 8 2 H18 Q21 2 22 5" stroke="#555" stroke-width="1.2" fill="none"/>
+    </svg>
+    <span class="header-title">Waris Budget Tracker</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" id="tab-budget" onclick="switchTab('budget')">Budget</div>
+    <div class="tab" id="tab-payments" onclick="switchTab('payments')">Payments</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- BUDGET PANEL -->
+    <div class="panel active" id="panel-budget">
+
+      <div class="section-label">Monthly Budget</div>
+      <div class="card">
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:10px">Enter your total monthly budget</div>
+        <div class="input-row">
+          <span class="rs-prefix">Rs.</span>
+          <input class="field-input" id="budget-input" type="number" inputmode="numeric" placeholder="e.g. 30000" min="0"/>
+          <button class="btn-red" onclick="setBudget()">Set</button>
+        </div>
+      </div>
+
+      <div class="daily-card">
+        <div class="daily-label">Daily Spending Limit</div>
+        <div class="daily-amount" id="daily-limit-display">Rs. —</div>
+        <div class="daily-sub" id="daily-sub-text">Set your monthly budget above</div>
+      </div>
+
+      <div class="card" id="today-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <div class="section-label" style="margin-bottom:2px">Today's Spending</div>
+            <div id="today-date-label" style="font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace"></div>
+          </div>
+        </div>
+        <div id="today-input-area">
+          <div class="input-row" style="margin-bottom:10px">
+            <span class="rs-prefix">Rs.</span>
+            <input class="field-input" id="today-spend-input" type="number" inputmode="numeric" placeholder="Amount spent today" min="0"/>
+          </div>
+          <button class="btn-red btn-full" onclick="markDone()">✓ Done — Finalize Today</button>
+        </div>
+        <div id="today-finalized-area" style="display:none">
+          <div class="done-badge">✓ Today Finalized</div>
+          <div class="today-summary" id="today-summary-text"></div>
+        </div>
+      </div>
+
+      <div id="history-section" style="display:none">
+        <div class="section-label" style="margin-bottom:10px">Spending History</div>
+        <div class="card" style="padding:8px 14px">
+          <div id="history-list"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PAYMENTS PANEL -->
+    <div class="panel" id="panel-payments">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="section-label" style="margin-bottom:0">Lends &amp; Loans</div>
+        <button class="btn-red" onclick="openAddLend()">+ Add</button>
+      </div>
+      <div id="lend-list"></div>
+      <div id="lend-empty" class="empty-state">No lends or loans yet.<br/>Tap + Add to record one.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD LEND MODAL -->
+<div id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Add Lend / Loan</div>
+    <div class="modal-field">
+      <label>Name</label>
+      <input class="field-input" id="lend-name-input" type="text" placeholder="Person's name"/>
+    </div>
+    <div class="modal-field">
+      <label>Amount (Rs.)</label>
+      <input class="field-input" id="lend-amt-input" type="number" inputmode="numeric" placeholder="0" min="0"/>
+    </div>
+    <div class="modal-field">
+      <label>Type</label>
+      <select id="lend-type-input">
+        <option value="give">I have to Give (I owe them)</option>
+        <option value="take">I have to Take (They owe me)</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-red" onclick="saveLend()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var state = JSON.parse(localStorage.getItem('wbt_v1') || 'null') || {
+  budget: 0, dailyLimit: 0,
+  history: [], lends: [],
+  todayDate: '', todayFinalized: false, todaySpent: 0
+};
+
+function save() { try { localStorage.setItem('wbt_v1', JSON.stringify(state)); } catch(e){} }
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2000);
+}
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+
+function formatDate(str) {
+  var p = str.split('-');
+  var d = new Date(parseInt(p[0]), parseInt(p[1])-1, parseInt(p[2]));
+  return d.toLocaleDateString('en-PK', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function switchTab(t) {
+  document.getElementById('tab-budget').classList.toggle('active', t === 'budget');
+  document.getElementById('tab-payments').classList.toggle('active', t === 'payments');
+  document.getElementById('panel-budget').classList.toggle('active', t === 'budget');
+  document.getElementById('panel-payments').classList.toggle('active', t === 'payments');
+}
+
+function setBudget() {
+  var v = parseFloat(document.getElementById('budget-input').value);
+  if (!v || v <= 0) { showToast('Enter a valid budget'); return; }
+  state.budget = v;
+  state.dailyLimit = Math.round(v / 30);
+  save();
+  renderBudget();
+  showToast('Budget set successfully!');
+}
+
+function renderBudget() {
+  var dl = document.getElementById('daily-limit-display');
+  var sub = document.getElementById('daily-sub-text');
+  if (state.dailyLimit > 0) {
+    dl.textContent = 'Rs. ' + state.dailyLimit.toLocaleString();
+    sub.textContent = 'Rs.' + state.budget.toLocaleString() + ' monthly ÷ 30 days';
+    document.getElementById('budget-input').value = state.budget;
+  } else {
+    dl.textContent = 'Rs. —';
+    sub.textContent = 'Set your monthly budget above';
+  }
+
+  var today = todayStr();
+  document.getElementById('today-date-label').textContent = formatDate(today);
+
+  if (state.todayDate !== today) {
+    state.todayDate = today;
+    state.todayFinalized = false;
+    state.todaySpent = 0;
+    save();
+  }
+
+  if (state.todayFinalized) {
+    document.getElementById('today-input-area').style.display = 'none';
+    document.getElementById('today-finalized-area').style.display = 'block';
+    var over = state.dailyLimit > 0 && state.todaySpent > state.dailyLimit;
+    var diff = Math.abs(state.todaySpent - state.dailyLimit);
+    var txt = 'Spent: Rs.' + state.todaySpent.toLocaleString();
+    txt += over
+      ? ' — Rs.' + diff.toLocaleString() + ' over limit'
+      : ' — Rs.' + diff.toLocaleString() + ' saved today';
+    document.getElementById('today-summary-text').textContent = txt;
+  } else {
+    document.getElementById('today-input-area').style.display = 'block';
+    document.getElementById('today-finalized-area').style.display = 'none';
+    if (state.todaySpent) document.getElementById('today-spend-input').value = state.todaySpent;
+  }
+
+  renderHistory();
+}
+
+function markDone() {
+  var v = parseFloat(document.getElementById('today-spend-input').value);
+  if (isNaN(v) || v < 0) { showToast('Enter amount spent today'); return; }
+  state.todaySpent = v;
+  state.todayFinalized = true;
+  state.todayDate = todayStr();
+  var over = state.dailyLimit > 0 && v > state.dailyLimit;
+  state.history.unshift({ date: state.todayDate, spent: v, limit: state.dailyLimit, over: over });
+  if (state.history.length > 60) state.history = state.history.slice(0, 60);
+  save();
+  renderBudget();
+  showToast('Today finalized!');
+}
+
+function renderHistory() {
+  var list = document.getElementById('history-list');
+  var sec = document.getElementById('history-section');
+  if (!state.history || state.history.length === 0) { sec.style.display = 'none'; return; }
+  sec.style.display = 'block';
+  list.innerHTML = state.history.map(function(h) {
+    return '<div class="history-item">'
+      + '<div class="hist-date">' + formatDate(h.date) + '</div>'
+      + '<div style="display:flex;align-items:center">'
+      + '<span class="hist-amt">Rs.' + h.spent.toLocaleString() + '</span>'
+      + '<span class="hist-status ' + (h.over ? 'over' : 'ok') + '">' + (h.over ? 'Over' : 'OK') + '</span>'
+      + '</div></div>';
+  }).join('');
+}
+
+function renderLends() {
+  var list = document.getElementById('lend-list');
+  var empty = document.getElementById('lend-empty');
+  if (!state.lends || state.lends.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = state.lends.map(function(l, i) {
+    var cls = l.type === 'give' ? 'give' : 'take';
+    var lbl = l.type === 'give' ? 'To Give' : 'To Receive';
+    return '<div class="lend-item">'
+      + '<div><div class="lend-name">' + escHtml(l.name) + '</div>'
+      + '<div class="lend-type-label ' + cls + '">' + lbl + '</div></div>'
+      + '<div style="display:flex;align-items:center;gap:10px">'
+      + '<div class="lend-amt ' + cls + '">Rs.' + parseFloat(l.amount).toLocaleString() + '</div>'
+      + '<button class="lend-del" onclick="deleteLend(' + i + ')">×</button>'
+      + '</div></div>';
+  }).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openAddLend() {
+  document.getElementById('modal-overlay').classList.add('show');
+  setTimeout(function(){ document.getElementById('lend-name-input').focus(); }, 100);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+  document.getElementById('lend-name-input').value = '';
+  document.getElementById('lend-amt-input').value = '';
+}
+
+function saveLend() {
+  var name = document.getElementById('lend-name-input').value.trim();
+  var amt = parseFloat(document.getElementById('lend-amt-input').value);
+  var type = document.getElementById('lend-type-input').value;
+  if (!name) { showToast('Enter a name'); return; }
+  if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
+  state.lends.push({ name: name, amount: amt, type: type });
+  save();
+  closeModal();
+  renderLends();
+  showToast('Added successfully!');
+}
+
+function deleteLend(i) {
+  if (!confirm('Remove this entry?')) return;
+  state.lends.splice(i, 1);
+  save();
+  renderLends();
+  showToast('Removed');
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+setTimeout(function() {
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(function(){ 
+    var s = document.getElementById('splash');
+    if(s) s.remove();
+  }, 700);
+}, 2200);
+
+renderBudget();
+renderLends();
+</script>
+</body>
+</html>
